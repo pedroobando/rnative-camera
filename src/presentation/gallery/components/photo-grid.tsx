@@ -1,4 +1,5 @@
-import { FlatList, Image, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { FlatList, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
 
 import type { StoredPhoto } from '@/helper/photo-storage';
 
@@ -28,7 +29,13 @@ export const PhotoGrid = ({ photos, onPressPhoto, contentPaddingTop = 0 }: Photo
           onPress={() => onPressPhoto(index)}
           style={[styles.item, { width: itemSize, height: itemSize }]}
         >
-          <Image source={{ uri: item.uri }} style={styles.image} />
+          <Image
+            source={{ uri: item.uri }}
+            contentFit="cover"
+            recyclingKey={item.uri}
+            transition={150}
+            style={styles.image}
+          />
         </Pressable>
       )}
     />

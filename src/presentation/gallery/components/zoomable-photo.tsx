@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Image,
   StyleSheet,
   View,
   type LayoutChangeEvent,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
@@ -183,7 +183,7 @@ export const ZoomablePhoto = ({ uri, active = true, onZoomChange, style }: Zooma
     <View style={[styles.container, style]} onLayout={onLayout}>
       <GestureDetector gesture={gesture}>
         <Animated.View style={[styles.fill, animatedStyle]}>
-          <Image source={{ uri }} resizeMode="contain" style={styles.fill} />
+          <Image source={{ uri }} contentFit="contain" style={styles.fill} />
         </Animated.View>
       </GestureDetector>
     </View>

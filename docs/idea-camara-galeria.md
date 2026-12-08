@@ -29,6 +29,7 @@ Cámara ──(disparo)──▶ Revisión ──(confirmar)──▶ Guardar �
 - **Cambio de cámara** trasera / frontal.
 - **Linterna** (flash continuo), solo con la cámara trasera.
 - **Obturador** con sonido propio (el de la cámara del sistema se desactiva). Se bloquea mientras se toma una foto para evitar capturas dobles.
+- **Firma**: abajo a la derecha, en blanco y pequeña, `camera-app dd/mm/aaaa HH:mm` (fecha del disparo). Va grabada en el JPEG, así que aparece en la revisión, en la galería y al compartir.
 - **Revisión** tras disparar: pellizco para ampliar, confirmar (guarda) o descartar (vuelve al visor).
 - Acceso a la galería desde el botón inferior izquierdo.
 
@@ -73,7 +74,7 @@ app  →  presentation  →  helper / utils
 
 - `app/`: solo rutas y composición.
 - `presentation/`: UI y hooks por feature (`camera`, `gallery`, `theme`), importados siempre desde su barril.
-- `helper/`: adaptadores de infraestructura (`photo-storage.ts` con `expo-file-system`, `photo-crop.ts` con `expo-image-manipulator`, `photo-sharing.ts` con `expo-sharing`).
+- `helper/`: adaptadores de infraestructura (`photo-storage.ts` con `expo-file-system`, `photo-crop.ts` con `expo-image-manipulator`, `photo-watermark.ts` con Skia, `photo-sharing.ts` con `expo-sharing`).
 - `utils/`: funciones puras (`tryCatch` / `tryCatchSync`).
 
 ## Stack y paquetes
@@ -85,7 +86,8 @@ app  →  presentation  →  helper / utils
 | `expo-image-manipulator` | Recorte a proporción |
 | `expo-sharing` | Compartir fotos |
 | `expo-audio` | Sonido del obturador |
-| `expo-image` / `Image` de RN | Miniaturas y visor |
+| `expo-image` | Miniaturas (cuadrícula) y visor |
+| `@shopify/react-native-skia` | Firma de texto sobre la foto |
 | `react-native-gesture-handler` + `react-native-reanimated` | Pellizco, desplazamiento y swipe |
 | `expo-symbols` | Iconos (`{ ios, android, web }`) |
 

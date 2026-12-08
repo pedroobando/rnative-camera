@@ -1,0 +1,12 @@
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** Formatea una fecha como `dd/mm/aaaa HH:mm` (hora local). Función pura. */
+export const formatPhotoDate = (date: Date): string => {
+  const day = pad(date.getDate());
+  const month = pad(date.getMonth() + 1);
+  const year = date.getFullYear();
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+
+  return `${day}/${month}/${year} ${hours}:${minutes}`;
+};
