@@ -1,56 +1,87 @@
-# Welcome to your Expo app 👋
+# camera-app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App móvil de cámara con Expo: capturar fotos, revisarlas, guardarlas en el almacenamiento privado de la app y consultarlas en una galería con visor a pantalla completa.
 
-## Get started
+## Funcionalidades
 
-1. Install dependencies
+- **Cámara**: vista previa con cambio de cámara (trasera/frontal) y linterna (solo trasera).
+- **Calidad** de la foto: Alta, Normal o Baja.
+- **Proporción** de la foto: recorte centrado a la proporción elegida (pantalla completa por defecto). La vista previa y el archivo guardado usan la misma proporción.
+- **Revisión**: tras tomar la foto se puede confirmar (se guarda) o descartar (vuelve al visor).
+- **Galería**: cuadrícula de las fotos guardadas, ordenadas de la más reciente a la más antigua.
+- **Visor**: navegación entre fotos con swipe, compartir con la hoja nativa y borrado con confirmación.
+- **Permisos**: solicitud de permiso de cámara y acceso a ajustes si fue denegado de forma permanente.
 
-   ```bash
-   npm install
-   ```
+### Dónde se guardan las fotos
 
-2. Start the app
+Las fotos se copian a `documentDirectory/photos/` (almacenamiento privado de la app), **no** a la galería del sistema. Solo la app puede verlas; se pierden al desinstalar la app.
 
-   ```bash
-   npx expo start
-   ```
+## Stack
 
-In the output, you'll find options to open the app in a
+- Expo SDK 58 (`expo ~58.1.1`) con Expo Router 58 y `typedRoutes`
+- React Native 0.88.1, React 19.3, React Compiler activado
+- TypeScript 6 en modo `strict`
+- Módulos de Expo: `expo-camera`, `expo-file-system`, `expo-image-manipulator`, `expo-sharing`, `expo-symbols`, `expo-splash-screen`
+- Gestor de paquetes: **Bun** (lockfile `bun.lock`)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Requisitos
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- [Bun](https://bun.sh) (probado con 1.3.x)
+- Un dispositivo o emulador Android/iOS. Expo Go no basta para cambios con módulos nativos: hace falta un *development build* (`bunx expo run:android` / `bunx expo run:ios` o `bunx eas-cli build --profile development`).
 
-## Get a fresh project
-
-When you're ready, run:
+## Puesta en marcha
 
 ```bash
-npm run reset-project
+bun install
+bun run start        # servidor de desarrollo de Expo
+bun run android      # o: bun run ios / bun run web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Scripts
 
-### Other setup steps
+| Comando           | Descripción                          |
+| ----------------- | ------------------------------------ |
+| `bun run start`   | Inicia el servidor de Expo           |
+| `bun run android` | Inicia y abre en Android             |
+| `bun run ios`     | Inicia y abre en iOS                 |
+| `bun run web`     | Inicia la versión web                |
+| `bun run lint`    | Ejecuta ESLint (`expo lint`)         |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Comprobación de tipos: `bunx tsc --noEmit`.
+Diagnóstico de dependencias y configuración: `bunx expo-doctor`.
 
-## Learn more
+Antes de dar un cambio por terminado, deben pasar `bun run lint` y `bunx tsc --noEmit`.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Estructura
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```
+src/
+├── app/            Rutas de Expo Router (solo navegación y composición)
+│   ├── _layout.tsx         Stack, ThemeProvider y GestureHandlerRootView
+│   ├── (camera)/index.tsx  Pantalla principal de la cámara
+│   └── gallery/index.tsx   Galería de fotos
+├── presentation/   UI, hooks y estado de React
+│   ├── camera/     Botones de la cámara, useCamera, useSavePhoto
+│   ├── gallery/    PhotoGrid, PhotoViewer, useGallery
+│   └── theme/      ThemedText, ThemedView, colores, espaciados, calidades
+├── helper/         Adaptadores de infraestructura
+│   ├── photo-crop.ts     Recorte a proporción (expo-image-manipulator)
+│   ├── photo-storage.ts  Guardar, listar y borrar fotos (expo-file-system)
+│   └── photo-sharing.ts  Compartir fotos (expo-sharing)
+├── utils/          Funciones puras (tryCatch / tryCatchSync)
+└── global.css      Variables de fuentes para web
+```
 
-## Join the community
+`docs/` está pensado para la documentación de producto (ver [`AGENTS.md`](./AGENTS.md)). Actualmente está vacío.
 
-Join our community of developers creating universal apps.
+## Estado actual y pendientes
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- El sonido del obturador está desactivado; queda pendiente reimplementarlo (hay un `TODO` en `use-camera.ts`).
+- El visor permite swipe, pero **no tiene zoom** (pellizco). Está en la idea de producto, no implementado.
+- `expo-media-library` está instalado y configurado como plugin, pero **no se usa**: no hay guardado en la galería del sistema.
+- La configuración web existe (`react-native-web`, `output: "server"`), pero el flujo principal está pensado para móvil y no está verificado en web.
+- Los cambios de la plantilla original de Expo (componentes de ejemplo, `reset-project`) están eliminados en el árbol de trabajo pero aún sin confirmar en git.
+
+## Licencia
+
+Consulta el archivo [`LICENSE`](./LICENSE).
