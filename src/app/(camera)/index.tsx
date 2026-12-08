@@ -1,5 +1,5 @@
 import { CameraView } from 'expo-camera';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,12 +10,12 @@ import {
   ConfirmPhotoButton,
   FlashButton,
   GalleryCamaraButton,
-  QualitySelectButton,
   ReturnCancelButton,
   TakePhotoCamButton,
   cameraButtonStyles,
   useCamera,
 } from '@/presentation/camera';
+import { ZoomablePhoto } from '@/presentation/gallery';
 import { Spacing, ThemedText, ThemedView, useTheme } from '@/presentation';
 
 export default function CameraScreen() {
@@ -30,8 +30,6 @@ export default function CameraScreen() {
     onPermissionButtonPress,
     cameraRef,
     facing,
-    quality,
-    setQuality,
     isTaking,
     takePhoto,
     flipFacing,
@@ -90,9 +88,8 @@ export default function CameraScreen() {
     return (
       <ThemedView style={styles.container}>
         <View style={styles.previewArea}>
-          <Image
-            source={{ uri: selectedImage }}
-            resizeMode="contain"
+          <ZoomablePhoto
+            uri={selectedImage}
             style={previewRatio ? { width: '100%', aspectRatio: previewRatio } : styles.camera}
           />
         </View>
@@ -117,9 +114,6 @@ export default function CameraScreen() {
           enableTorch={torchOn && facing === 'back'}
           pictureSize={pictureSize}
         />
-      </View>
-      <View style={[styles.qualityPosition, { top: insets.top + 12 }]}>
-        <QualitySelectButton value={quality} onChange={setQuality} />
       </View>
       <View style={[styles.qualityPosition, { top: insets.top + 60 }]}>
         <AspectRatioSelectButton value={aspectRatio} onChange={setAspectRatio} />

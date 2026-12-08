@@ -3,20 +3,21 @@ import { useAudioPlayer } from 'expo-audio';
 import { useRef, useState } from 'react';
 import { Alert, Linking, useWindowDimensions } from 'react-native';
 
-import { DEFAULT_QUALITY_VALUE, QUALITY_OPTIONS, type QualityLevel } from '@/presentation/theme';
 import { cropPhotoToRatio } from '@/helper/photo-crop';
 import { tryCatch } from '@/utils/try-catch';
 
 import { ASPECT_RATIO_OPTIONS, DEFAULT_ASPECT_RATIO, type AspectRatioKey } from '../components/aspect-ratio-select-button';
 import { useSavePhoto } from './use-save-photo';
 
+// Calidad de compresión de la foto capturada (0 a 1).
+const PHOTO_QUALITY = 0.7;
+
 /**
  * Agrupa la lógica de la pantalla de cámara: permisos, captura, vista previa,
- * cambio de cámara, calidad y guardado en galería.
+ * cambio de cámara y guardado en galería.
  */
 export function useCamera() {
   const [facing, setFacing] = useState<CameraType>('back');
-  const [quality, setQuality] = useState<QualityLevel>('normal');
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isTaking, setIsTaking] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
@@ -55,11 +56,9 @@ export function useCamera() {
       .catch((error) => console.error('Error reproduciendo el obturador:', error));
 
     try {
-      const selectedQuality = QUALITY_OPTIONS.find((q) => q.key === quality);
-
       const [picture, error] = await tryCatch(() =>
         camera.takePictureAsync({
-          quality: selectedQuality?.value ?? DEFAULT_QUALITY_VALUE,
+          quality: PHOTO_QUALITY,
           shutterSound: false,
         }),
       );
@@ -122,8 +121,6 @@ export function useCamera() {
     // Visor
     cameraRef,
     facing,
-    quality,
-    setQuality,
     isTaking,
     takePhoto,
     flipFacing,

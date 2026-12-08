@@ -5,11 +5,11 @@ App móvil de cámara con Expo: capturar fotos, revisarlas, guardarlas en el alm
 ## Funcionalidades
 
 - **Cámara**: vista previa con cambio de cámara (trasera/frontal) y linterna (solo trasera).
-- **Calidad** de la foto: Alta, Normal o Baja.
 - **Proporción** de la foto: recorte centrado a la proporción elegida (pantalla completa por defecto). La vista previa y el archivo guardado usan la misma proporción.
 - **Revisión**: tras tomar la foto se puede confirmar (se guarda) o descartar (vuelve al visor).
 - **Galería**: cuadrícula de las fotos guardadas, ordenadas de la más reciente a la más antigua.
-- **Visor**: navegación entre fotos con swipe, compartir con la hoja nativa y borrado con confirmación.
+- **Visor**: navegación entre fotos con swipe, zoom con pellizco (hasta 4×) y desplazamiento mientras la foto está ampliada, compartir con la hoja nativa y borrado con confirmación.
+- **Revisión con zoom**: la foto tomada en la vista previa también admite pellizco para ampliar antes de confirmarla.
 - **Permisos**: solicitud de permiso de cámara y acceso a ajustes si fue denegado de forma permanente.
 
 ### Dónde se guardan las fotos
@@ -61,9 +61,9 @@ src/
 │   ├── (camera)/index.tsx  Pantalla principal de la cámara
 │   └── gallery/index.tsx   Galería de fotos
 ├── presentation/   UI, hooks y estado de React
-│   ├── camera/     Botones de la cámara, useCamera, useSavePhoto
-│   ├── gallery/    PhotoGrid, PhotoViewer, useGallery
-│   └── theme/      ThemedText, ThemedView, colores, espaciados, calidades
+│   ├── camera/     Botones de la cámara (incl. selector de proporción), useCamera, useSavePhoto
+│   ├── gallery/    PhotoGrid, PhotoViewer, ZoomablePhoto (gestos), useGallery
+│   └── theme/      ThemedText, ThemedView, colores, espaciados
 ├── helper/         Adaptadores de infraestructura
 │   ├── photo-crop.ts     Recorte a proporción (expo-image-manipulator)
 │   ├── photo-storage.ts  Guardar, listar y borrar fotos (expo-file-system)
@@ -72,13 +72,10 @@ src/
 └── global.css      Variables de fuentes para web
 ```
 
-`docs/` está pensado para la documentación de producto (ver [`AGENTS.md`](./AGENTS.md)). Actualmente está vacío.
+`docs/` contiene la documentación de producto (ver [`AGENTS.md`](./AGENTS.md)); por ahora solo `docs/idea-camara-galeria.md`, que aún no está confirmado en git.
 
 ## Estado actual y pendientes
 
-- El sonido del obturador está desactivado; queda pendiente reimplementarlo (hay un `TODO` en `use-camera.ts`).
-- El visor permite swipe, pero **no tiene zoom** (pellizco). Está en la idea de producto, no implementado.
-- `expo-media-library` está instalado y configurado como plugin, pero **no se usa**: no hay guardado en la galería del sistema.
 - La configuración web existe (`react-native-web`, `output: "server"`), pero el flujo principal está pensado para móvil y no está verificado en web.
 - Los cambios de la plantilla original de Expo (componentes de ejemplo, `reset-project`) están eliminados en el árbol de trabajo pero aún sin confirmar en git.
 

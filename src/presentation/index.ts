@@ -12,7 +12,4 @@ export {
   type ThemedTextProps,
   type ThemedViewProps,
   type ThemeColor,
-  DEFAULT_QUALITY_VALUE,
-  QUALITY_OPTIONS,
-  type QualityLevel,
 } from '@/presentation/theme';

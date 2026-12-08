@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
-  Image,
   Modal,
   Pressable,
   StyleSheet,
@@ -13,12 +12,15 @@ import {
   type NativeScrollEvent,
 } from 'react-native';
 import { SymbolView } from 'expo-symbols';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ReturnCancelButton, cameraButtonStyles } from '@/presentation/camera';
 import type { StoredPhoto } from '@/helper/photo-storage';
 import { sharePhotoFile } from '@/helper/photo-sharing';
 import { tryCatch } from '@/utils/try-catch';
+
+import { ZoomablePhoto } from './zoomable-photo';
 
 interface PhotoViewerProps {
   photos: StoredPhoto[];
@@ -34,6 +36,8 @@ export const PhotoViewer = ({ photos, initialIndex, onClose, onDelete }: PhotoVi
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<StoredPhoto>>(null);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  // Con la foto ampliada se bloquea el swipe entre fotos.
+  const [zoomed, setZoomed] = useState(false);
 
   // Índice válido aunque la lista haya cambiado (p. ej. tras borrar la última foto).
   const index = Math.min(currentIndex, photos.length - 1);
@@ -77,19 +81,25 @@ export const PhotoViewer = ({ photos, initialIndex, onClose, onDelete }: PhotoVi
 
   return (
     <Modal visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={styles.root}>
+      <GestureHandlerRootView style={styles.root}>
         <FlatList
           ref={listRef}
           data={photos}
           horizontal
           pagingEnabled
+          scrollEnabled={!zoomed}
           initialScrollIndex={initialIndex}
           getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
           keyExtractor={(item) => item.uri}
           onMomentumScrollEnd={onMomentumScrollEnd}
-          renderItem={({ item }) => (
+          renderItem={({ item, index: itemIndex }) => (
             <View style={[styles.page, { width }]}>
-              <Image source={{ uri: item.uri }} style={styles.image} resizeMode="contain" />
+              <ZoomablePhoto
+                uri={item.uri}
+                active={itemIndex === index}
+                onZoomChange={setZoomed}
+                style={styles.image}
+              />
             </View>
           )}
         />
@@ -135,7 +145,7 @@ export const PhotoViewer = ({ photos, initialIndex, onClose, onDelete }: PhotoVi
             />
           </Pressable>
         </View>
-      </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

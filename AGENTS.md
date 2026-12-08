@@ -94,7 +94,7 @@ Reglas de dependencias:
 
 - `expo-camera` está configurado como plugin en `app.json` (permisos de cámara y micrófono, `recordAudioAndroid`, `barcodeScannerEnabled`).
 - Permisos: `useCameraPermissions()` distingue `null` (cargando), `!granted` (pedir permiso) y `granted` (visor). Si `canAskAgain === false`, abre ajustes con `Linking.openSettings()`.
-- `expo-media-library` está en dependencias y plugin pero **no se usa**. No asumas que las fotos llegan a la galería del sistema: se guardan en `documentDirectory/photos/` (`helper/photo-storage.ts`). Si cambia ese comportamiento, actualiza README y este archivo.
+- Las fotos se guardan en `documentDirectory/photos/` (`helper/photo-storage.ts`), no en la galería del sistema. Si cambia ese comportamiento, actualiza README y este archivo.
 - Los cambios de permisos o flags nativos van en `app.json` (y en plugins), nunca en código nativo.
 
 ## Documentación de producto
