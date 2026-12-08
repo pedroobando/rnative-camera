@@ -4,6 +4,8 @@ import { useRef, useState } from 'react';
 import { Alert, Linking, useWindowDimensions } from 'react-native';
 
 import { cropPhotoToRatio } from '@/helper/photo-crop';
+import { addWatermark } from '@/helper/photo-watermark';
+import { formatPhotoDate } from '@/utils/format-photo-date';
 import { tryCatch } from '@/utils/try-catch';
 
 import { ASPECT_RATIO_OPTIONS, DEFAULT_ASPECT_RATIO, type AspectRatioKey } from '../components/aspect-ratio-select-button';
@@ -11,6 +13,8 @@ import { useSavePhoto } from './use-save-photo';
 
 // Calidad de compresión de la foto capturada (0 a 1).
 const PHOTO_QUALITY = 0.7;
+// Texto fijo de la firma; la fecha se añade al disparar.
+const WATERMARK_PREFIX = 'camera-app';
 
 /**
  * Agrupa la lógica de la pantalla de cámara: permisos, captura, vista previa,
@@ -79,13 +83,16 @@ export function useCamera() {
         cropPhotoToRatio(picture.uri, picture.width, picture.height, targetRatio),
       );
 
-      if (cropError !== null) {
-        console.error('Error recortando la foto:', cropError);
-        setSelectedImage(picture.uri);
-        return;
-      }
+      if (cropError !== null) console.error('Error recortando la foto:', cropError);
+      const photoUri = croppedUri ?? picture.uri;
 
-      setSelectedImage(croppedUri);
+      // Firma abajo a la derecha, grabada en el JPEG. Si falla, se usa la foto sin firma.
+      const [markedUri, markError] = await tryCatch(() =>
+        addWatermark(photoUri, `${WATERMARK_PREFIX} ${formatPhotoDate(new Date())}`),
+      );
+
+      if (markError !== null) console.error('Error añadiendo la firma:', markError);
+      setSelectedImage(markError === null ? markedUri : photoUri);
     } finally {
       isTakingRef.current = false;
       setIsTaking(false);
